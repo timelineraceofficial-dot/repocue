@@ -14,9 +14,14 @@ export function repoId(input) {
 }
 
 async function download(url, limit, signal) {
-  const res = await fetch(url, {signal, redirect:'error', headers:{'User-Agent':'RepoCue/0.1'}})
+  const res = await fetch(url, {signal, redirect:'error', headers:{'User-Agent':'RepoCue/0.3'}})
   if (!res.ok || !res.body || Number(res.headers.get('content-length')) > limit) {
     await res.body?.cancel()
+    if ([403,429].includes(res.status) && res.headers.get('x-ratelimit-remaining')==='0') {
+      const reset=res.headers.get('x-ratelimit-reset')
+      const retryAt=/^\d{10}$/.test(reset) ? new Date(Number(reset)*1000).toISOString() : null
+      throw Object.assign(Error('GitHub API rate limit reached.'+(retryAt?' Retry after '+retryAt:'')),{code:'GITHUB_RATE_LIMIT',retryAt})
+    }
     throw Error('GitHub response unavailable or oversized (HTTP '+res.status+').')
   }
   const chunks = []

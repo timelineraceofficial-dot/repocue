@@ -1,0 +1,4 @@
+interface:
+  display_name: "RepoCue"
+  short_description: "Review GitHub installs and show choices in chat"
+  default_prompt: "Use $repocue to review a public GitHub project before installation."

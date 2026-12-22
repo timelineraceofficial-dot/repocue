@@ -7,7 +7,7 @@ import { serve } from '../src/mcp.js'
 import { parseArgs } from 'node:util'
 
 const help = [
-  'RepoCue 0.2.0 | Node.js 22.14+',
+  'RepoCue 0.3.0 | Node.js 22.14+',
   '  scan OWNER/REPO [--ref SHA] [--save FILE] [--json]',
   '  check [DIRECTORY] [--against FILE] [--json]',
   '  mcp     Start a read-only stdio MCP server',

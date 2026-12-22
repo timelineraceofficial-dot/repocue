@@ -1,6 +1,6 @@
 {
   "name": "repocue",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Preflight public GitHub repositories before clone and recheck install surfaces before setup.",
   "license": "MIT",
   "private": true,

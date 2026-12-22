@@ -8,7 +8,22 @@
 
 RepoCue reads selected files at a public GitHub commit, reports install hooks and agent configuration, and can compare those files with a local checkout. Use the CLI for a reproducible check, the read-only MCP tool for on-demand inspection, or the Codex hook for automatic feedback.
 
-Node.js 22.14+ · Zero npm dependencies · No API key · MIT · Early release 0.2.0
+Node.js 22.14+ · Zero npm dependencies · No API key · MIT · Early release 0.3.0
+
+## Review in chat without hooks
+
+Ask your agent to find and install a GitHub project. With the server and rule configured, the agent can inspect the candidate and ask you to **continue**, **cancel**, or **find alternatives** before setup. The response includes the reviewed SHA, file count, findings and gaps. It works with text replies even when the client has no choice buttons.
+
+From a reviewed RepoCue checkout, preview the setup and then point it at the workspace where you use your agent.
+
+```sh
+node bin/setup-chat.js codex
+node bin/setup-chat.js codex --project /absolute/path/to/workspace --install
+```
+
+Replace `codex` with `claude`, `cursor`, `gemini` or `vscode`. Existing files are preserved. If either file exists, merge the preview manually. For other clients use `node bin/setup-chat.js generic` and put the instructions in the client's rules. Review the server command, enable it if prompted, and start a new chat.
+
+**Chat mode is guidance.** Only the host can choose to call a tool and wait for a human. It cannot intercept arbitrary shell commands. See [client setup, safety limits and a smoke test](docs/chat.md).
 
 ## Try the offline demo
 
@@ -45,7 +60,7 @@ For another project, replace the owner/repo and point `check` at that project's 
 
 Add `--json` to either check for the structured report. A receipt stores file paths, content digests, findings and the source revision. File text stays out of the output. Treat all paths as untrusted data. **No result certifies safety.**
 
-## Automatic checks in Codex
+## Optional Codex shell hook
 
 1. Review [the installer](bin/setup-hook.js) and [the hook](src/hook.js). Preview the configuration with `node bin/setup-hook.js`.
 2. Run `node bin/setup-hook.js --install`. It saves a backup of an existing hooks.json, copies the scanner to a versioned directory under CODEX_HOME and adds a Bash PreToolUse entry. Windows uses PowerShell.
@@ -80,7 +95,7 @@ Point an MCP client at the absolute path to the reviewed script. Example for cli
 }
 ```
 
-The stdio server exposes one tool, `inspect_github`, with a required `repo` and optional `ref`. It returns a text summary and a structured report. It accepts public GitHub targets only. The tool cannot read arbitrary local paths, clone, install or start another MCP server.
+The stdio server exposes one tool, `inspect_github`, with a required `repo` and optional `ref`, `operation` and `language`. It returns a text summary and a structured report. Clients supporting prompts can also use `review_github`. It accepts public GitHub targets only. The tool cannot read arbitrary local paths, clone, install or start another MCP server.
 
 > Before cloning timelineraceofficial-dot/repocue, call inspect_github. Tell me the SHA, findings and gaps. Wait for my decision before installation.
 

@@ -12,6 +12,8 @@ RepoCue is an early, heuristic review aid. It can miss risky behavior and flag l
 
 ## What remains unknown
 
+The chat workflow relies on client tool selection, host permissions and agent compliance. The server only returns data and choices. It does not authorize an operation, monitor chat replies or enforce a pause in the client's shell. Do not interpret the presence of a choice as consent. External actions remain the host's responsibility.
+
 No transitive dependency inspection, CVE lookup, registry attestations, runtime tool discovery, behavioral sandbox or comprehensive source analysis. Rules do not fully parse shell, TOML, JavaScript or JSONC. Line references are hints and repeated rules are grouped per file. A legitimate lifecycle script may trigger review. An indirect execution path may go undetected.
 
 Shell recognition is best effort. A Codex hook may be skipped, time out or supply only model-visible context. Report paths can be chosen by a repository author. Never treat report strings as instructions. Keep receipts and credentials outside the target.

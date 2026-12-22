@@ -13,7 +13,7 @@ const flags = process.argv.slice(2)
 const interactive = flags.includes('--interactive')
 if (flags.some(s=>!['--interactive','--install','--upgrade'].includes(s))) throw Error('Unknown option.')
 if (interactive && process.platform!=='win32') throw Error('Interactive prompts require Windows.')
-const payload = ['package.json','bin/repocue.js','src/scan.js','src/hook.js','src/mcp.js','src/rules.js','src/decision.js','src/dialog.ps1']
+const payload = ['package.json','bin/repocue.js','src/scan.js','src/hook.js','src/mcp.js','src/rules.js','src/decision.js','src/dialog.ps1','src/chat.js']
 const hash = createHash('sha256')
 for (const path of payload) hash.update(readFileSync(join(src,path)))
 const dest = join(home,'repocue-'+hash.digest('hex').slice(0,16))

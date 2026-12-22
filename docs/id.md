@@ -1,6 +1,23 @@
-# RepoCue untuk pengguna Codex
+# RepoCue untuk agen AI
 
 RepoCue membaca file instalasi dan konfigurasi agen yang dipilih tanpa menjalankan kode target. Untuk repo publik, alat ini mengunduh metadata dan sebagian file GitHub sebelum proses clone.
+
+## Tampilkan hasil langsung di chat tanpa hook
+
+Jalankan dari folder RepoCue. Ganti lokasi contoh dengan folder kerja tempat Anda memakai agen.
+
+```powershell
+node bin/setup-chat.js codex
+node bin/setup-chat.js codex --project "D:\ProyekSaya" --install
+```
+
+Ganti `codex` dengan `claude`, `cursor`, `gemini`, atau `vscode` sesuai klien. Perintah pertama menampilkan konfigurasi MCP dan instruksi. Perintah kedua membuat file baru. Jika konfigurasi sudah ada, gabungkan pratinjau secara manual. Untuk klien lain gunakan `node bin/setup-chat.js generic`.
+
+Aktifkan server di klien dan buka chat baru. Coba minta agen mencari lalu memasang server MCP untuk browser. Sebelum instalasi, agen seharusnya menampilkan hasil dan meminta pilihan di chat. Jika agen tidak memanggil alatnya, minta ia memakai `repocue.inspect_github` secara eksplisit. Klien yang mendukung prompt MCP juga dapat memakai `review_github`.
+
+**Tetap instal** berlaku untuk repo, commit dan tindakan yang sudah diperiksa. **Batalkan** menghentikan permintaan. **Cari alternatif** meminta perbandingan tanpa memasang apa pun. Bila pemeriksaan gagal, pilih **Periksa ulang**. Untuk BLOCK, hanya tersedia batal atau cari alternatif.
+
+Mode chat bergantung pada kepatuhan agen. Mode ini tidak dapat mencegat perintah terminal secara paksa. Tidak ada jendela atau batas waktu 90 detik di mode chat.
 
 ## Coba dari folder RepoCue
 

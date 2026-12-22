@@ -8,7 +8,7 @@ const summaries = {
   BLOCK: 'Perintah dihentikan. Periksa risikonya sebelum mencoba lagi.'
 }
 
-const reasons = {
+export const reasons = {
   lifecycle:'npm dapat menjalankan skrip otomatis saat instalasi.',
   remote:'Perintah mengunduh kode dan langsung menjalankannya.',
   privileged:'Proses meminta hak akses yang lebih tinggi.',
