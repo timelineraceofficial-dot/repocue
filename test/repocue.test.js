@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp,writeFile,rm,mkdir,symlink } from 'node:fs/promises'
+import { mkdtemp,writeFile,readFile,rm,mkdir,symlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
@@ -131,6 +131,23 @@ test('MCP stdio framing, handshake and discovery',()=>{
   assert.equal(lines.length,2)
   assert.equal(lines[0].result.protocolVersion,'2025-06-18')
   assert.equal(lines[1].result.tools[0].name,'inspect_github')
+})
+test('hook setup previews, preserves other hooks and is idempotent',async t=>{
+  const root=await folder(t)
+  const file=join(root,'hooks.json')
+  const base={hooks:{Stop:[{hooks:[]}],PreToolUse:[{matcher:'Other',hooks:[]}]}}
+  await writeFile(file,JSON.stringify(base))
+  const run=(...args)=>spawnSync(process.execPath,['bin/setup-hook.js',...args],{
+    encoding:'utf8',env:{...process.env,CODEX_HOME:root}
+  })
+  assert.match(run().stdout,/Preview/)
+  assert.deepEqual(JSON.parse(await readFile(file,'utf8')),base)
+  assert.match(run('--install').stdout,/Backup/)
+  assert.match(run('--install').stdout,/already configured/)
+  const current=JSON.parse(await readFile(file,'utf8'))
+  const entry=current.hooks.PreToolUse.pop()
+  assert.match(entry.hooks[0].command,/repocue\.js/)
+  assert.deepEqual(current,base)
 })
 test('MCP returns structured report and refuses unrelated inputs',async()=>{
   const tool=args=>call('tools/call',{name:'inspect_github',arguments:args})
