@@ -42,17 +42,12 @@ test('no prompt for unrelated commands',async()=>{
 test('Windows dialog loads and emits all three choices without running commands',{skip:process.platform!=='win32'},()=>{
   const script=readFileSync(new URL('../src/dialog.ps1',import.meta.url),'utf8')
   for(const [button,expected] of [['Proceed','continue'],['Other','alternatives'],['Cancel','cancel']]){
-    const ui=script.replace('$timer.Start()',[
-      '$window.ShowInTaskbar=$false',
-      '$window.Opacity=0',
-      '$window.ShowActivated=$false',
-      '$window.Add_ContentRendered({',
-      "  $window.FindName('"+button+"').RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))",
-      '})',
-      '$timer.Start()'
-    ].join('\n'))
+    // Exercise the real WPF handlers without depending on a desktop paint event on CI.
+    const ui=script.replace('[void]$window.ShowDialog()',
+      "$window.FindName('"+button+"').RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))")
+    assert.notEqual(ui,script)
     const output=execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-STA','-Command',ui],{
-      windowsHide:true,encoding:'utf8',timeout:12000,input:JSON.stringify({status:'REVIEW',summary:'Example',details:'Fixture',target:'test',action:'test'})
+      windowsHide:true,encoding:'utf8',timeout:45000,input:JSON.stringify({status:'REVIEW',summary:'Example',details:'Fixture',target:'test',action:'test'})
     })
     assert.equal(output.trim(),expected)
   }
