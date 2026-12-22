@@ -8,7 +8,7 @@
 
 RepoCue reads selected files at a public GitHub commit, reports install hooks and agent configuration, and can compare those files with a local checkout. Use the CLI for a reproducible check, the read-only MCP tool for on-demand inspection, or the Codex hook for automatic feedback.
 
-Node.js 22.14+ · Zero runtime dependencies · No API key · MIT · Early release 0.1.0
+Node.js 22.14+ · Zero npm dependencies · No API key · MIT · Early release 0.2.0
 
 ## Try the offline demo
 
@@ -54,6 +54,16 @@ Add `--json` to either check for the structured report. A receipt stores file pa
 The hook inspects common HTTPS GitHub clones and re-scans local files before common npm, pnpm, yarn, bun, pip and uv install commands. Run clone and install separately. It denies combined clone/install commands and BLOCK results. REVIEW, unavailable scans and package-runner warnings provide model context and **do not stop execution**. The model may summarize this after the command. Use the CLI first if you need to see every result before proceeding.
 
 The hook is stateless. Use `--save` and `--against` for explicit drift comparisons. Shell aliases, complex commands, alternate download methods and tools outside the matched shell can bypass checks. See [Codex hooks](https://learn.chatgpt.com/docs/hooks).
+
+### Windows decision dialog
+
+For an Indonesian confirmation dialog before recognized commands, preview with `node bin/setup-hook.js --interactive --upgrade`. Add `--install` to apply it, then review and trust the updated command in Codex. This mode requires Windows PowerShell, WPF and an interactive desktop. It adds a decision step to the default behavior above.
+
+- **Tetap instal / Tetap unduh** lets the original command proceed through normal Codex permissions. It is disabled for BLOCK. Check the full command in Codex, since the dialog only shows a summary.
+- **Batalkan** denies this command. Closing the window, a dialog error or no response within 90 seconds also cancels.
+- **Cari alternatif** denies this command and asks the agent to compare alternatives and wait for your choice. Actual research depends on the agent and its available tools.
+
+The shell matcher is heuristic. It can trigger on quoted text or miss commands. A disabled hook, host timeout or hook process failure can still allow a command. For remote or unattended sessions, consider the default non-interactive mode instead.
 
 ## MCP server
 

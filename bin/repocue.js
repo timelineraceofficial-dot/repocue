@@ -2,15 +2,16 @@
 import { readFile,writeFile } from 'node:fs/promises'
 import { remote,local,compare,format } from '../src/scan.js'
 import { hook } from '../src/hook.js'
+import { decide } from '../src/decision.js'
 import { serve } from '../src/mcp.js'
 import { parseArgs } from 'node:util'
 
 const help = [
-  'RepoCue 0.1.0 | Node.js 22.14+',
+  'RepoCue 0.2.0 | Node.js 22.14+',
   '  scan OWNER/REPO [--ref SHA] [--save FILE] [--json]',
   '  check [DIRECTORY] [--against FILE] [--json]',
   '  mcp     Start a read-only stdio MCP server',
-  '  hook    Read a Codex PreToolUse event on stdin',
+  '  hook [--interactive]   Read a Codex PreToolUse event on stdin',
   'Exit codes: 0 no flags, 1 review, 2 block, 3 error.'
 ].join('\n')
 
@@ -20,7 +21,9 @@ async function run([action,...args]) {
   if (action==='hook') {
     let input=''
     for await (const chunk of process.stdin.setEncoding('utf8')) input+=chunk
-    console.log(JSON.stringify(await hook(JSON.parse(input))))
+    const event = JSON.parse(input)
+    const result = await hook(event)
+    console.log(JSON.stringify(args.includes('--interactive') ? await decide(event,result) : result))
     return
   }
   if (!['scan','check'].includes(action)) throw Error(help)

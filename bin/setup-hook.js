@@ -9,7 +9,11 @@ import { createHash } from 'node:crypto'
 const src = dirname(dirname(fileURLToPath(import.meta.url)))
 const home = resolve(process.env.CODEX_HOME || join(homedir(),'.codex'))
 const config = join(home,'hooks.json')
-const payload = ['package.json','bin/repocue.js','src/scan.js','src/hook.js','src/mcp.js','src/rules.js']
+const flags = process.argv.slice(2)
+const interactive = flags.includes('--interactive')
+if (flags.some(s=>!['--interactive','--install','--upgrade'].includes(s))) throw Error('Unknown option.')
+if (interactive && process.platform!=='win32') throw Error('Interactive prompts require Windows.')
+const payload = ['package.json','bin/repocue.js','src/scan.js','src/hook.js','src/mcp.js','src/rules.js','src/decision.js','src/dialog.ps1']
 const hash = createHash('sha256')
 for (const path of payload) hash.update(readFileSync(join(src,path)))
 const dest = join(home,'repocue-'+hash.digest('hex').slice(0,16))
@@ -18,19 +22,23 @@ const quote = s => {
   if (/['\r\n]/.test(s)) throw Error('Use a path without quotes or newlines.')
   return "'"+s+"'"
 }
-const command = (process.platform === 'win32' ? '& ' : '')+quote(process.execPath)+' '+quote(script)+' hook'
-const entry = {matcher:'^Bash$',hooks:[{type:'command',command,timeout:25,statusMessage:'RepoCue • checking clone and install commands'}]}
+const command = (process.platform === 'win32' ? '& ' : '')+quote(process.execPath)+' '+quote(script)+' hook'+(interactive?' --interactive':'')
+const entry = {matcher:'^Bash$',hooks:[{type:'command',command,timeout:interactive?135:25,statusMessage:'RepoCue • checking clone and install commands'}]}
 const prior = existsSync(config) ? readFileSync(config,'utf8') : null
 const document = prior===null ? {} : JSON.parse(prior.replace(/^\uFEFF/,''))
 document.hooks ??= {}
 document.hooks.PreToolUse ??= []
 const groups = document.hooks.PreToolUse
 if (!Array.isArray(groups) || !Object.hasOwn(document.hooks,'PreToolUse')) throw Error('Unexpected hook configuration.')
+const previous = groups.filter(g=>g.hooks?.some(h=>h.command?.includes('repocue.js')))
+const old = previous[0]
 if (groups.some(g=>g.hooks?.some(h=>h.command===command))) {
   console.log('RepoCue already configured. Review the hook in Codex.')
-} else if (groups.some(g=>g.hooks?.some(h=>h.command?.includes('repocue.js')))) {
-  throw Error('Review or remove the existing RepoCue entry first.')
-} else if (process.argv.length!==3 || process.argv[2]!=='--install') {
+} else if (previous.length && (!flags.includes('--upgrade') || previous.length !== 1 ||
+  old.matcher !== entry.matcher || old.hooks.length !== 1 || old.hooks[0].statusMessage !== entry.hooks[0].statusMessage ||
+  !/repocue-[a-f0-9]{16}[\\/]bin[\\/]repocue\.js' hook( --interactive)?$/.test(old.hooks[0].command))) {
+  throw Error('Existing RepoCue entry. Review it before using --upgrade with an installer-managed entry.')
+} else if (!flags.includes('--install')) {
   console.log('Preview for '+config+'\n'+JSON.stringify(entry,null,2)+'\nPass --install to write.')
 } else {
   mkdirSync(home,{recursive:true})
@@ -45,7 +53,8 @@ if (groups.some(g=>g.hooks?.some(h=>h.command===command))) {
   for (const path of payload) {
     if (!readFileSync(join(src,path)).equals(readFileSync(join(dest,path)))) throw Error('Installed file mismatch.')
   }
-  groups.push(entry)
+  if (old) groups[groups.indexOf(old)] = entry
+  else groups.push(entry)
   const tmp = config+'.repocue-'+Date.now()
   if (prior!==null) {
     const backup = tmp+'.bak'

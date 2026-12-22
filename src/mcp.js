@@ -21,7 +21,7 @@ export async function rpc(msg, scan=remote) {
   switch (msg.method) {
     case 'initialize': {
       const v = msg.params?.protocolVersion
-      return ok({protocolVersion:versions.includes(v)?v:versions[0],capabilities:{tools:{}},serverInfo:{name:'repocue',version:'0.1.0'}})
+      return ok({protocolVersion:versions.includes(v)?v:versions[0],capabilities:{tools:{}},serverInfo:{name:'repocue',version:'0.2.0'}})
     }
     case 'ping': return ok({})
     case 'tools/list': return ok({tools:[tool]})
