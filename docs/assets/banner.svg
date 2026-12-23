@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 348" width="1200" height="348" role="img" aria-label="RepoCue — Review GitHub installs in your agent’s chat">
+<defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#567cdc" fill="none" opacity=".25"/></pattern><linearGradient id="bg"><stop stop-color="#0b1939"/><stop offset="1" stop-color="#112c68"/></linearGradient></defs>
+<rect width="1200" height="348" rx="20" fill="url(#bg)"/>
+<rect x="602" width="598" height="348" rx="20" fill="url(#grid)"/>
+<g transform="translate(67 62) scale(.95)"><path fill="#7698ff" d="M4 23 44 1l40 22-14 8-26-14-26 14z"/><path fill="#4172ff" d="M4 30l14 8v23l22 12v16L4 69z"/><path fill="#ffce55" d="m26 43 10-6 9 10 39-21v17L42 66z"/><path fill="#8cb2ff" d="M48 73 84 53v16L48 89z"/></g>
+<g font-family="Arial,Helvetica,sans-serif" fill="white"><text x="171" y="136" font-size="94" letter-spacing="-5" font-weight="700">RepoCue</text>
+<text x="70" y="211" font-size="34" letter-spacing="-.6">Review GitHub installs in your agent’s chat.</text>
+<text x="72" y="279" fill="#ffda79" font-family="monospace" font-size="19" letter-spacing="2">MCP SERVER   /   CLI   /   MIT</text></g>
+<g transform="translate(638 1) scale(1.08)"><g stroke-linejoin="round">
+<g stroke="#658dff" fill="none" opacity=".56" stroke-dasharray="5 6">
+<path d="M0 218 388 11m-355 250L478 22M0 99l410 218M128 5l382 203M51 196l210 112 212-114-211-109zM54 185 264 73l210 112M154 37v170m217-170v170"/>
+</g>
+<g stroke="#82afff" stroke-width="2">
+<path fill="#1b3770" d="M85 204 262 110l177 94-177 96z"/>
+<path fill="#254d9d" d="M85 195 262 101l177 94-177 96z"/>
+<path fill="#0c2457" d="M100 195 262 109l162 86-162 87z"/>
+<path fill="#315ae6" d="M154 88 262 145v109l-108-58z"/>
+<path fill="#2044b1" d="M262 145 370 88v108l-108 58z"/>
+<path fill="#719bff" d="m154 88 108-57 108 57-108 57z"/>
+</g>
+<path fill="#ffe087" d="m195 66 26-14 109 57-26 14z"/>
+<path fill="#ffbf34" d="m304 123 26-14v34l-7-1-6 8-6-2-7 9z"/>
+<path fill="#f2f6ff" d="m172 143 47 24v29l-47-25z"/>
+<path stroke="#2343a9" stroke-width="3" d="m179 152v15m5-12v15m7-11v15m4-13v15m6-12v15m9-10v15"/>
+<path fill="#ffda53" fill-opacity=".14" stroke="#ffcf53" stroke-width="2" d="M71 143 262 41l191 102-191 102z"/>
+<path fill="none" stroke="#ffdb71" stroke-width="5" d="m71 143 191 102 191-102"/>
+<path fill="none" stroke="#fff3c7" stroke-width="2" d="m71 143 191 102 191-102"/>
+<path fill="none" stroke="#a6c3ff" stroke-width="3" d="M131 98V67l30-16m201 0 30 16v31M131 187v26l30 16m201 0 30-16v-26"/>
+<circle cx="384" cy="199" r="35" fill="#ffcf53" stroke="#102452" stroke-width="5"/>
+<path d="m368 198 11 11 20-22" fill="none" stroke="#102452" stroke-width="7"/>
+</g></g>
+</svg>

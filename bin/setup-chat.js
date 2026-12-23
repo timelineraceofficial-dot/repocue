@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const {values,positionals}=parseArgs({options:{
-  project:{type:'string'},install:{type:'boolean'},help:{type:'boolean'}
+  project:{type:'string'},runtime:{type:'string'},install:{type:'boolean'},help:{type:'boolean'}
 },allowPositionals:true})
 const clients = {
   codex:['.codex/config.toml','AGENTS.md'],
@@ -22,7 +22,7 @@ if (values.help || positionals.length!==1 || !Object.hasOwn(clients,client)) {
   process.exit(values.help?0:1)
 }
 const base=dirname(dirname(fileURLToPath(import.meta.url)))
-const program=join(base,'bin','repocue.js')
+const program=join(values.runtime??base,'bin','repocue.js')
 const server={command:process.execPath,args:[program,'mcp']}
 const [configPath,rulePath]=clients[client]
 const json = client==='vscode' ? {servers:{repocue:{type:'stdio',...server}}} : {mcpServers:{repocue:server}}
@@ -53,5 +53,5 @@ if (!values.install) {
     writeFileSync(file,text,{flag:'wx',mode:0o600})
     console.log('Created '+file)
   }
-  console.log('Review the local server path, enable RepoCue in your client and start a new chat. No hooks were installed.')
+  console.log('Review the local server path, enable RepoCue in your client and start a new chat.')
 }

@@ -1,12 +1,16 @@
 {
   "name": "repocue",
-  "version": "0.3.0",
-  "description": "Preflight public GitHub repositories before clone and recheck install surfaces before setup.",
+  "version": "0.4.0",
+  "description": "Review GitHub install scripts in your AI agent's chat and compare setup files before installing.",
   "license": "MIT",
-  "private": true,
+  "files": ["bin", "src", "examples/demo.js", "skills/repocue", "SECURITY.md", "CHANGELOG.md", "docs/chat.md", "docs/id.md"],
+  "keywords": ["mcp", "mcp-server", "ai-agents", "codex", "claude-code", "supply-chain-security", "github", "cli"],
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
+  "homepage": "https://github.com/timelineraceofficial-dot/repocue#readme",
+  "bugs": { "url": "https://github.com/timelineraceofficial-dot/repocue/issues" },
   "type": "module",
   "engines": { "node": ">=22.14" },
   "bin": { "repocue": "./bin/repocue.js" },
-  "repository": "github:timelineraceofficial-dot/repocue",
+  "repository": { "type": "git", "url": "git+https://github.com/timelineraceofficial-dot/repocue.git" },
   "scripts": { "test": "node --test", "demo": "node examples/demo.js" }
 }

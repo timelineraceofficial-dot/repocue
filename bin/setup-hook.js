@@ -1,22 +1,19 @@
 #!/usr/bin/env node
 // Run from a reviewed RepoCue checkout. Install an independent, versioned copy.
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync, renameSync, existsSync, lstatSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync, lstatSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname,join,resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { createHash } from 'node:crypto'
+import { join,resolve } from 'node:path'
 
-const src = dirname(dirname(fileURLToPath(import.meta.url)))
+import { runtime } from '../src/runtime.js'
+
+
 const home = resolve(process.env.CODEX_HOME || join(homedir(),'.codex'))
 const config = join(home,'hooks.json')
 const flags = process.argv.slice(2)
 const interactive = flags.includes('--interactive')
 if (flags.some(s=>!['--interactive','--install','--upgrade'].includes(s))) throw Error('Unknown option.')
 if (interactive && process.platform!=='win32') throw Error('Interactive prompts require Windows.')
-const payload = ['package.json','bin/repocue.js','src/scan.js','src/hook.js','src/mcp.js','src/rules.js','src/decision.js','src/dialog.ps1','src/chat.js']
-const hash = createHash('sha256')
-for (const path of payload) hash.update(readFileSync(join(src,path)))
-const dest = join(home,'repocue-'+hash.digest('hex').slice(0,16))
+const {dest, install} = runtime(home)
 const script = join(dest,'bin','repocue.js')
 const quote = s => {
   if (/['\r\n]/.test(s)) throw Error('Use a path without quotes or newlines.')
@@ -43,16 +40,7 @@ if (groups.some(g=>g.hooks?.some(h=>h.command===command))) {
 } else {
   mkdirSync(home,{recursive:true})
   if (prior!==null && !lstatSync(config).isFile()) throw Error('Expected a regular hooks.json.')
-  if (!existsSync(dest)) {
-    mkdirSync(dest,{mode:0o700})
-    for (const path of payload) {
-      mkdirSync(dirname(join(dest,path)),{recursive:true})
-      copyFileSync(join(src,path),join(dest,path))
-    }
-  }
-  for (const path of payload) {
-    if (!readFileSync(join(src,path)).equals(readFileSync(join(dest,path)))) throw Error('Installed file mismatch.')
-  }
+  install()
   if (old) groups[groups.indexOf(old)] = entry
   else groups.push(entry)
   const tmp = config+'.repocue-'+Date.now()

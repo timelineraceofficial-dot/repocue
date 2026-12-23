@@ -5,9 +5,12 @@ import { hook } from '../src/hook.js'
 import { decide } from '../src/decision.js'
 import { serve } from '../src/mcp.js'
 import { parseArgs } from 'node:util'
+import meta from '../package.json' with {type:'json'}
 
 const help = [
-  'RepoCue 0.3.0 | Node.js 22.14+',
+  'RepoCue '+meta.version+' | Node.js 22.14+',
+  '  setup   Configure an agent in this project (run setup --help for options)',
+  '  demo    Show a simulated before/after comparison offline',
   '  scan OWNER/REPO [--ref SHA] [--save FILE] [--json]',
   '  check [DIRECTORY] [--against FILE] [--json]',
   '  mcp     Start a read-only stdio MCP server',
@@ -17,6 +20,9 @@ const help = [
 
 async function run([action,...args]) {
   if (!action || ['help','--help','-h'].includes(action)) return console.log(help)
+  if (['-v','--version','version'].includes(action)) return console.log(meta.version)
+  if (action==='setup') return (await import('../src/setup.js')).setup(args)
+  if (action==='demo') return import('../examples/demo.js')
   if (action==='mcp') return serve()
   if (action==='hook') {
     let input=''
@@ -40,6 +46,6 @@ async function run([action,...args]) {
 }
 
 run(process.argv.slice(2)).catch(e=>{
-  console.error('RepoCue: '+JSON.stringify(e.message)+' (inspection incomplete)')
+  console.error('RepoCue: '+JSON.stringify(e.message))
   process.exitCode=3
 })

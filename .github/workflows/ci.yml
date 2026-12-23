@@ -20,3 +20,39 @@ jobs:
           package-manager-cache: false
       - run: node --test
       - run: node examples/demo.js
+  release:
+    needs: test
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'timelineraceofficial-dot/repocue' &&
+      github.ref == 'refs/heads/main' &&
+      startsWith(github.event.head_commit.message, 'Release v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify version and test the packaged CLI
+        run: |
+          set -eu
+          version=$(node -p 'require("./package.json").version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git log -1 --format=%s)" = "Release v$version"
+          package="repocue-$version.tgz"
+          npm pack --ignore-scripts
+          sha256sum "$package" > SHA256SUMS
+          npm exec --offline --yes --ignore-scripts --package="./$package" -- repocue setup --client codex --dry-run
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "repocue-$VERSION.tgz" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "RepoCue v$VERSION" --notes-file docs/release.md

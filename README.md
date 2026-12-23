@@ -1,44 +1,35 @@
-# RepoCue
+![RepoCue — Review GitHub installs in your agent’s chat](https://raw.githubusercontent.com/timelineraceofficial-dot/repocue/v0.4.0/docs/assets/banner.svg)
 
 [![Tests](https://github.com/timelineraceofficial-dot/repocue/actions/workflows/ci.yml/badge.svg)](https://github.com/timelineraceofficial-dot/repocue/actions/workflows/ci.yml)
-[![License MIT](https://img.shields.io/badge/license-MIT-267860)](LICENSE)
-[Versi Indonesia](docs/id.md) · [Coverage and limits](SECURITY.md) · [Contribute](CONTRIBUTING.md)
+[Release v0.4.0](https://github.com/timelineraceofficial-dot/repocue/releases/tag/v0.4.0) · [Bahasa Indonesia](docs/id.md) · [Client guide](docs/chat.md) · [Roadmap](https://github.com/timelineraceofficial-dot/repocue/blob/main/ROADMAP.md) · [MIT](LICENSE)
 
-**What could run when my agent installs this repo? Did the setup files change since I checked?**
+**What could run when my agent installs this repo?** RepoCue reads selected setup files at a public GitHub commit. It surfaces install scripts, agent configuration and gaps in the review. You can also compare those files with the local checkout before installing dependencies.
 
-RepoCue reads selected files at a public GitHub commit, reports install hooks and agent configuration, and can compare those files with a local checkout. Use the CLI for a reproducible check, the read-only MCP tool for on-demand inspection, or the Codex hook for automatic feedback.
+Node.js 22.14+ · Zero npm dependencies · No API key · Read-only MCP tool
 
-Node.js 22.14+ · Zero npm dependencies · No API key · MIT · Early release 0.3.0
+## Set up in one command
 
-## Review in chat without hooks
-
-Ask your agent to find and install a GitHub project. With the server and rule configured, the agent can inspect the candidate and ask you to **continue**, **cancel**, or **find alternatives** before setup. The response includes the reviewed SHA, file count, findings and gaps. It works with text replies even when the client has no choice buttons.
-
-From a reviewed RepoCue checkout, preview the setup and then point it at the workspace where you use your agent.
+Open a terminal in a trusted workspace. Review the [release and checksum](https://github.com/timelineraceofficial-dot/repocue/releases/tag/v0.4.0), then launch the wizard from the GitHub release package.
 
 ```sh
-node bin/setup-chat.js codex
-node bin/setup-chat.js codex --project /absolute/path/to/workspace --install
+npx https://github.com/timelineraceofficial-dot/repocue/releases/download/v0.4.0/repocue-0.4.0.tgz setup
 ```
 
-Replace `codex` with `claude`, `cursor`, `gemini` or `vscode`. Existing files are preserved. If either file exists, merge the preview manually. For other clients use `node bin/setup-chat.js generic` and put the instructions in the client's rules. Review the server command, enable it if prompted, and start a new chat.
+1. Choose **Codex, Claude Code, Cursor, Gemini CLI or VS Code**. Other MCP clients can use the generic snippets.
+2. Keep **chat** selected, review the proposed files and confirm. Enable the MCP server in your client if prompted.
+3. Start a new chat and try this request.
 
-**Chat mode is guidance.** Only the host can choose to call a tool and wait for a human. It cannot intercept arbitrary shell commands. See [client setup, safety limits and a smoke test](docs/chat.md).
+> Find a GitHub MCP server for browser automation. Use RepoCue to inspect it. Show me the commit, findings and gaps, then wait for my choice before downloading anything.
 
-## Try the offline demo
+Look for an actual `inspect_github` call. On a complete review without a block, choose **continue**, **cancel** or **find alternatives**. An incomplete review offers retry in place of continue. A block allows only cancellation or alternatives. The client controls the buttons or numbered replies. Chat guidance depends on the agent following the rule.
 
-Review this checkout first. From its root run `node examples/demo.js`. No package installation required. The demo simulates a checkout where a new install script appeared.
+**Already have a config?** The installer refuses to overwrite either project file. Append `--client codex --dry-run` to preview, then follow the [manual merge instructions](docs/chat.md). The wizard stores a standalone copy under `~/.repocue` so clearing the npx cache keeps the server available. Generated paths are machine-specific.
 
-```text
-01 / Before cloning (simulated)
-RepoCue NO_FLAGS | demo/adapter @ 1111111111111111111111111111111111111111 | 1 file
+## See a changed install script
 
-02 / Before installation (simulated)
-RepoCue REVIEW | demo/adapter @ 1111111111111111111111111111111111111111 | 1 file
-REVIEW package.json:4 [lifecycle] npm can run a lifecycle script. Read its entry point before installing.
-GAP Manifest drift: 1 new/changed, 0 removed.
-Changed: package.json
-```
+![Offline demo showing a new lifecycle script in package.json changing the verdict from NO_FLAGS to REVIEW](https://raw.githubusercontent.com/timelineraceofficial-dot/repocue/v0.4.0/docs/assets/demo.gif)
+
+The offline example simulates a new lifecycle script appearing between review and installation. Replace `setup` with `demo` in the command above, or run `node bin/repocue.js demo` from a reviewed checkout.
 
 ## Inspect before installing
 
@@ -61,6 +52,8 @@ For another project, replace the owner/repo and point `check` at that project's 
 Add `--json` to either check for the structured report. A receipt stores file paths, content digests, findings and the source revision. File text stays out of the output. Treat all paths as untrusted data. **No result certifies safety.**
 
 ## Optional Codex shell hook
+
+The wizard also supports `--client codex --mode hook` and, on Windows, `--mode dialog` or `--mode both` for the dialog and chat together. A hook applies to your Codex user account. It requires separate trust in Codex. For manual setup from source, follow these steps.
 
 1. Review [the installer](bin/setup-hook.js) and [the hook](src/hook.js). Preview the configuration with `node bin/setup-hook.js`.
 2. Run `node bin/setup-hook.js --install`. It saves a backup of an existing hooks.json, copies the scanner to a versioned directory under CODEX_HOME and adds a Bash PreToolUse entry. Windows uses PowerShell.
@@ -101,4 +94,4 @@ The stdio server exposes one tool, `inspect_github`, with a required `repo` and 
 
 ## Project
 
-Run `node --test` for the offline suite. See [design tradeoffs and related tools](docs/design.md) and [the change log](CHANGELOG.md).
+Run `node --test` for the offline suite. [Contributions](https://github.com/timelineraceofficial-dot/repocue/blob/main/CONTRIBUTING.md) and [reproducible reports](https://github.com/timelineraceofficial-dot/repocue/issues/new/choose) are welcome. See [design tradeoffs and related tools](https://github.com/timelineraceofficial-dot/repocue/blob/main/docs/design.md) and [the change log](CHANGELOG.md).

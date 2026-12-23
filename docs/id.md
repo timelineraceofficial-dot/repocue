@@ -4,6 +4,16 @@ RepoCue membaca file instalasi dan konfigurasi agen yang dipilih tanpa menjalank
 
 ## Tampilkan hasil langsung di chat tanpa hook
 
+Dengan Node.js 22.14 atau lebih baru, buka terminal di folder kerja tepercaya. Tinjau [rilis dan checksum](https://github.com/timelineraceofficial-dot/repocue/releases/tag/v0.4.0) sebelum menjalankan perintah ini.
+
+```powershell
+npx https://github.com/timelineraceofficial-dot/repocue/releases/download/v0.4.0/repocue-0.4.0.tgz setup
+```
+
+Pilih klien dan gunakan mode chat. Tinjau lokasi dan isi file sebelum menyetujui. RepoCue menyimpan salinan program di `~/.repocue` agar tetap berfungsi setelah cache npx dibersihkan. Jika file tujuan sudah ada, tambahkan `--client codex --dry-run` setelah `setup` untuk melihat cuplikan konfigurasi. Pilih mode generik untuk menyalin program saja, lalu gabungkan cuplikan sesuai klien Anda.
+
+### Pemasangan dari kode sumber
+
 Jalankan dari folder RepoCue. Ganti lokasi contoh dengan folder kerja tempat Anda memakai agen.
 
 ```powershell

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-23
+
+- Added guided setup for five MCP clients, generic configuration output and explicit Codex hook options.
+- Made chat mode the default. The wizard previews changes before confirmation and copies a standalone runtime outside the npx cache.
+- Added CLI commands for the offline demo and version, an animated walkthrough and a project website.
+
 ## 0.3.0 — 2026-12-22
 
 - Added English and Indonesian chat reports with scoped choices, an optional MCP prompt and an Agent Skills package.

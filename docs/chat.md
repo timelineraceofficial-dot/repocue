@@ -4,6 +4,12 @@ A client needs two things to select RepoCue without a hook. Register the local s
 
 ## Client setup
 
+The [release](https://github.com/timelineraceofficial-dot/repocue/releases/tag/v0.4.0) includes a setup wizard. Run it in a trusted project directory. Chat mode creates the two files listed below and stores its runtime under `~/.repocue`. Review the absolute paths before sharing configuration. The client may ask you to trust the workspace or enable the server.
+
+If either file already exists, use `setup --client CLIENT --dry-run` for the matching snippets. Use `setup --client generic --yes` to install the shared runtime alone. Merge the client-specific preview into your own files, keeping unrelated settings. When upgrading, point the server at the new runtime before removing an unused older copy.
+
+### Direct checkout setup
+
 From the RepoCue folder, run `node bin/setup-chat.js CLIENT` to print both snippets. Use `--project DIR --install` to create them in an existing trusted workspace. The installer refuses to overwrite an existing file. Review paths before sharing workspace config because the command includes absolute paths to your local Node and RepoCue. Keep this checkout at the same path. Only enable servers and rules that you trust.
 
 | CLIENT | MCP configuration | Agent guidance |

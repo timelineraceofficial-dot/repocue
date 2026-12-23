@@ -1,0 +1,26 @@
+name: Bug report
+description: Report an incorrect finding, client issue or setup problem
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Please remove credentials, private URLs and personal paths. For sensitive reports see [SECURITY.md](https://github.com/timelineraceofficial-dot/repocue/blob/main/SECURITY.md).
+  - type: input
+    id: environment
+    attributes:
+      label: RepoCue, Node, OS and client versions
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal steps to reproduce
+      description: Include a sanitized command, sample manifest or public commit if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true

@@ -14,7 +14,7 @@ export function repoId(input) {
 }
 
 async function download(url, limit, signal) {
-  const res = await fetch(url, {signal, redirect:'error', headers:{'User-Agent':'RepoCue/0.3'}})
+  const res = await fetch(url, {signal, redirect:'error', headers:{'User-Agent':'RepoCue'}})
   if (!res.ok || !res.body || Number(res.headers.get('content-length')) > limit) {
     await res.body?.cancel()
     if ([403,429].includes(res.status) && res.headers.get('x-ratelimit-remaining')==='0') {

@@ -1,6 +1,7 @@
 import { createInterface } from 'node:readline'
 import { remote,repoId } from './scan.js'
 import { chat,instructions } from './chat.js'
+import meta from '../package.json' with {type:'json'}
 
 const versions = ['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
 const tool = {
@@ -24,7 +25,7 @@ export async function rpc(msg, scan=remote) {
   switch (msg.method) {
     case 'initialize': {
       const v = msg.params?.protocolVersion
-      return ok({protocolVersion:versions.includes(v)?v:versions[0],capabilities:{tools:{},prompts:{}},instructions,serverInfo:{name:'repocue',version:'0.3.0'}})
+      return ok({protocolVersion:versions.includes(v)?v:versions[0],capabilities:{tools:{},prompts:{}},instructions,serverInfo:{name:'repocue',version:meta.version}})
     }
     case 'ping': return ok({})
     case 'tools/list': return ok({tools:[tool]})
